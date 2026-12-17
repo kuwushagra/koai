@@ -2983,11 +2983,11 @@ function App() {
                   </div>
                 </div>
 
-                <p className="settings-description">
-                  Copyright © 2026 kuwushagra
-                  <span className="about-divider" />
-                  This program comes with ABSOLUTELY NO WARRANTY
-                </p>
+              <p className="about-legal">
+              Copyright © 2026 kuwushagra
+              <span className="about-divider" />
+              This program comes with ABSOLUTELY NO WARRANTY
+            </p>
 
                 <div className="modal-actions">
                   <button
