@@ -2,6 +2,7 @@
 name = "koai"
 version = "1.3.0"
 description = "Minimalist code editor"
+license = "GPL-3.0-or-later"
 authors = ["kuwushagra"]
 edition = "2024"
 
