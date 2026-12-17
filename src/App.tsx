@@ -2950,10 +2950,10 @@ function App() {
             </button>
           </nav>
 
-          <div className="settings-body">
+                    <div className="settings-body">
             {settingsView === "about" && (
               <div className="settings-page">
-                <img className="about-logo" src={koaiLogo}></img>
+                <img className="about-logo" src={koaiLogo} alt="koai logo" />
                 <h2>koai</h2>
 
                 <p className="settings-description">
@@ -2975,7 +2975,17 @@ function App() {
                     <span>Developed by</span>
                     <strong>kuwushagra</strong>
                   </div>
+
+                  <div>
+                    <span>License</span>
+                    <strong>GNU GPL v3.0 or later</strong>
+                  </div>
                 </div>
+
+                <p className="settings-description">
+                  Copyright (C) 2026 kuwushagra. This program comes with
+                  ABSOLUTELY NO WARRANTY.
+                </p>
 
                 <div className="modal-actions">
                   <button
@@ -2995,6 +3005,7 @@ function App() {
                     <GitFork size={15} />
                     GitHub
                   </button>
+
                   <button
                     className="settings-action"
                     onClick={() => {
@@ -3003,6 +3014,18 @@ function App() {
                   >
                     <Globe size={15} />
                     Website
+                  </button>
+
+                  <button
+                    className="settings-action"
+                    onClick={() => {
+                      void openUrl(
+                        "https://github.com/kuwushagra/koai/blob/main/LICENSE"
+                      );
+                    }}
+                  >
+                    <Scale size={15} />
+                    License
                   </button>
                 </div>
               </div>
