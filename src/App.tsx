@@ -57,7 +57,8 @@ import {
   GitBranch,
   AlertTriangle,
   Settings,
-  LockKeyhole
+  LockKeyhole,
+  Scale
 } from "lucide-react";
 
 import { check } from "@tauri-apps/plugin-updater";
