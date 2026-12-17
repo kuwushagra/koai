@@ -24,7 +24,7 @@
   "bundle": {
     "copyright": "Copyright (C) 2026 kuwushagra",
     "license": "GPL-3.0-or-later",
-    "licenseFile": "../LICENSE"
+    "licenseFile": "../LICENSE",
     "active": true,
     "targets": "all",
     "createUpdaterArtifacts": true,
