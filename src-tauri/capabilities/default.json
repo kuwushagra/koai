@@ -6,7 +6,6 @@
     "main"
   ],
   "permissions": [
-    "opener:allow-open-url",
     "core:default",
     "dialog:default",
     "fs:default",
@@ -18,6 +17,9 @@
       "allow": [
         {
           "url": "https://github.com/kuwushagra/koai"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/kuwushagra/koai/refs/heads/main/LICENSE"
         },
         {
           "url": "https://koaicode.netlify.app"
