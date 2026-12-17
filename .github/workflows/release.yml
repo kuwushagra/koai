@@ -98,7 +98,7 @@ jobs:
         with:
           tagName: v${{ steps.version.outputs.app_version }}
           releaseName: "koai ${{ steps.version.outputs.app_version }}"
-          releaseBody: "Improve & Optimize UI for mobile."
+          generateReleaseNotes: true
           releaseDraft: false
           prerelease: false
           args: --target ${{ matrix.target }}
