@@ -1995,6 +1995,10 @@ button:disabled {
   animation: toast-enter 180ms ease-out;
 }
 
+.settings-page .modal-actions {
+  justify-content: center;
+}
+
 @keyframes toast-enter {
   from {
     opacity: 0;
