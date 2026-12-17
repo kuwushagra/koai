@@ -1482,6 +1482,14 @@ button:disabled {
   font-size: 39px;
 }
 
+.about-divider {
+  display: block;
+  width: 60px;
+  height: 1px;
+  margin: 8px auto;
+  background: var(--border);
+}
+
 .settings-information {
   display: flex;
   flex-direction: column;
