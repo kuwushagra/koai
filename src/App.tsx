@@ -2984,8 +2984,9 @@ function App() {
                 </div>
 
                 <p className="settings-description">
-                  Copyright (C) 2026 kuwushagra. This program comes with
-                  ABSOLUTELY NO WARRANTY.
+                  Copyright © 2026 kuwushagra
+                  <span className="about-divider" />
+                  This program comes with ABSOLUTELY NO WARRANTY
                 </p>
 
                 <div className="modal-actions">
@@ -3021,7 +3022,7 @@ function App() {
                     className="settings-action"
                     onClick={() => {
                       void openUrl(
-                        "https://github.com/kuwushagra/koai/blob/main/LICENSE"
+                        "https://raw.githubusercontent.com/kuwushagra/koai/refs/heads/main/LICENSE"
                       );
                     }}
                   >
