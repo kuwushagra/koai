@@ -1482,6 +1482,14 @@ button:disabled {
   font-size: 39px;
 }
 
+.about-legal {
+  margin: 14px 0 18px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
 .about-divider {
   display: block;
   width: 60px;
