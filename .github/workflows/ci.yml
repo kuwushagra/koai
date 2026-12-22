@@ -1,0 +1,265 @@
+name: koai CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - platform: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+          - platform: windows-11-arm
+            target: aarch64-pc-windows-msvc
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+          - platform: macos-15-intel
+            target: x86_64-apple-darwin
+
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate application version
+        id: version
+        shell: bash
+        run: |
+          COMMIT_NUMBER=$(git rev-list --count HEAD)
+          APP_VERSION="1.3.${COMMIT_NUMBER}-ci"
+
+          echo "Generated version: $APP_VERSION"
+          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
+
+          export APP_VERSION
+
+          node -e '
+            const fs = require("fs");
+            const path = "src-tauri/tauri.conf.json";
+            const config = JSON.parse(fs.readFileSync(path, "utf8"));
+
+            config.version = process.env.APP_VERSION;
+
+            fs.writeFileSync(
+              path,
+              JSON.stringify(config, null, 2) + "\n"
+            );
+          '
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Rust targets
+        shell: bash
+        run: rustup target add ${{ matrix.target }}
+
+      - name: Install Linux dependencies
+        if: startsWith(matrix.platform, 'ubuntu-')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            librsvg2-dev \
+            libayatana-appindicator3-dev
+
+      - name: Build Tauri app
+        run: npm run tauri build -- --target ${{ matrix.target }}
+
+      - name: Upload Desktop Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: koai-desktop-${{ matrix.target }}-${{ steps.version.outputs.app_version }}
+          path: src-tauri/target/${{ matrix.target }}/release/bundle/**/*
+          if-no-files-found: warn
+
+  android:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate application version
+        id: version
+        shell: bash
+        run: |
+          COMMIT_NUMBER=$(git rev-list --count HEAD)
+          APP_VERSION="1.3.${COMMIT_NUMBER}-ci"
+
+          echo "Generated version: $APP_VERSION"
+          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
+
+          export APP_VERSION
+
+          node -e '
+            const fs = require("fs");
+            const path = "src-tauri/tauri.conf.json";
+            const config = JSON.parse(fs.readFileSync(path, "utf8"));
+
+            config.version = process.env.APP_VERSION;
+
+            fs.writeFileSync(
+              path,
+              JSON.stringify(config, null, 2) + "\n"
+            );
+          '
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          sdkmanager --install \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+
+      - name: Configure Android environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Verify Android environment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          echo "NDK_HOME=$NDK_HOME"
+
+          test -d "$ANDROID_HOME"
+          test -d "$ANDROID_HOME/cmdline-tools"
+          test -d "$ANDROID_HOME/platform-tools"
+          test -d "$ANDROID_HOME/platforms/android-36"
+          test -d "$ANDROID_HOME/build-tools/36.0.0"
+          test -d "$ANDROID_HOME/ndk/27.2.12479018"
+          test -d "$ANDROID_HOME/cmake/3.22.1"
+
+          sdkmanager --version
+          adb version
+          java -version
+          rustup target list --installed
+
+      - name: Initialize Tauri Android project
+        run: npm run tauri android init
+
+      - name: Build Android Debug APK
+        run: npm run tauri android build -- --apk --debug
+
+      - name: Collect Android Debug APK
+        id: verify-apk
+        shell: bash
+        env:
+          APP_VERSION: ${{ steps.version.outputs.app_version }}
+        run: |
+          set -euo pipefail
+
+          APK_PATH="src-tauri/gen/android/app/build/outputs/apk"
+
+          APK_COUNT=0
+
+          mkdir -p android-ci
+
+          while IFS= read -r APK; do
+            APK_COUNT=$((APK_COUNT + 1))
+
+            echo "Found: $APK"
+
+            APK_ARCH=$(unzip -Z1 "$APK" \
+              | awk -F/ '$1 == "lib" && NF >= 3 { print $2 }' \
+              | sort -u \
+              | paste -sd-)
+
+            if [ -z "$APK_ARCH" ]; then
+              echo "Could not detect APK architecture."
+              exit 1
+            fi
+
+            APK_NAME="koai-${APP_VERSION}-android-${APK_ARCH}-debug.apk"
+
+            cp "$APK" "android-ci/$APK_NAME"
+
+            echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+
+          done < <(find "$APK_PATH" -type f -path "*/debug/*.apk")
+
+          if [ "$APK_COUNT" -eq 0 ]; then
+            echo "No Android debug APK was generated."
+            exit 1
+          fi
+
+          if [ "$APK_COUNT" -gt 1 ]; then
+            echo "Multiple APKs found. Refusing ambiguous upload."
+            exit 1
+          fi
+
+          echo "Android APK ready:"
+          ls -lh android-ci/
+
+      - name: Upload Android Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: koai-android-ci-${{ steps.version.outputs.app_version }}
+          path: android-ci/${{ steps.verify-apk.outputs.apk_name }}
+          if-no-files-found: error
