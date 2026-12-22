@@ -89,7 +89,7 @@ jobs:
             libayatana-appindicator3-dev
 
       - name: Build Tauri app
-        run: npm run tauri build -- --target ${{ matrix.target }}
+        run: npm run tauri build -- --target ${{ matrix.target }} --config '{"bundle":{"createUpdaterArtifacts":false}}'
 
       - name: Upload Desktop Build Artifacts
         uses: actions/upload-artifact@v4
