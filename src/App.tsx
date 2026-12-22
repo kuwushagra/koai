@@ -229,6 +229,7 @@ function App() {
   const [expandedDirectories, setExpandedDirectories] = useState<
     Set<string>
   >(new Set());
+  
   const [openFiles, setOpenFiles] = useState<OpenFile[]>([]);
   const [activeFile, setActiveFile] = useState<string | null>(null);
 
